@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Cinema — Top 10</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121212;
+    --card: #1e1e1e;
+    --text: #f2f2f2;
+    --muted: #a0a0a0;
+    --accent: #e0b341;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 32px 24px 64px;
+  }
+  header {
+    max-width: 1100px;
+    margin: 0 auto 32px;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 28px;
+  }
+  #updated {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  #grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background: #2a2a2a;
+  }
+  .card-body {
+    padding: 12px 14px 16px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .card-date {
+    color: var(--accent);
+    font-size: 12px;
+    margin: 0 0 8px;
+  }
+  .card-overview {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.4;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #empty, #error {
+    max-width: 1100px;
+    margin: 40px auto;
+    color: var(--muted);
+    text-align: center;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Black Cinema — Weekly Top 10</h1>
+    <div id="updated">Loading...</div>
+  </header>
+
+  <div id="grid"></div>
+  <p id="empty" hidden>No movies found in top10.json yet. Run movie_bot.py first.</p>
+  <p id="error" hidden>Could not load top10.json.</p>
+
+  <script>
+    const IMG_BASE = "https://image.tmdb.org/t/p/w342";
+
+    function formatUpdated(ts) {
+      if (!ts) return "";
+      const d = new Date(ts * 1000);
+      return "Updated " + d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    }
+
+    async function load() {
+      const grid = document.getElementById("grid");
+      const updated = document.getElementById("updated");
+      const empty = document.getElementById("empty");
+      const error = document.getElementById("error");
+
+      try {
+        const res = await fetch("top10.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const movies = data.movies || [];
+
+        updated.textContent = formatUpdated(data.generated_at);
+
+        if (movies.length === 0) {
+          empty.hidden = false;
+          return;
+        }
+
+        for (const movie of movies) {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const img = document.createElement("img");
+          img.className = "poster";
+          img.loading = "lazy";
+          img.alt = movie.title || "";
+          img.src = movie.poster_path ? IMG_BASE + movie.poster_path : "";
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const title = document.createElement("p");
+          title.className = "card-title";
+          title.textContent = movie.title || "Untitled";
+
+          const date = document.createElement("p");
+          date.className = "card-date";
+          date.textContent = movie.release_date || "";
+
+          const overview = document.createElement("p");
+          overview.className = "card-overview";
+          overview.textContent = movie.overview || "";
+
+          body.append(title, date, overview);
+          card.append(img, body);
+          grid.append(card);
+        }
+      } catch (e) {
+        error.hidden = false;
+        updated.textContent = "";
+        console.error(e);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
