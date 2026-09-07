@@ -1,0 +1,58 @@
+{
+  "_readme": "Built by Claude Code from manual research notes in setup.md (session 2026-09-07). This sandboxed dev session has NO network egress to oktaxrolls.com (blocked by org egress policy) so none of these entries were live-verified from here. Every 'page_url' / 'source_link' is null until someone with real internet access (the droplet, or a browser) runs the Phase 1 recon steps in RECON_RUNBOOK.md and fills them in. Do NOT invent URLs/filenames from search results -- oktaxrolls.com renames/moves files, and stale search-indexed links 404. list_type_found values below for Stephens/Garvin/Carter/Grady come from Bizzy B's manual research this session, not a live scrape -- re-verify on first real recon pass regardless.",
+  "Stephens": {
+    "page_url": null,
+    "list_type_found": "resale_list",
+    "usable": true,
+    "source_format": null,
+    "source_link": null,
+    "notes": "Manually confirmed live this session. URL/format not yet captured -- needs Phase 1 recon to record the actual page and current link.",
+    "last_checked": "2026-09-07"
+  },
+  "Garvin": {
+    "page_url": null,
+    "list_type_found": "county_owned",
+    "usable": false,
+    "source_format": null,
+    "source_link": null,
+    "notes": "Manually confirmed 'County Owned Property' list live (historical resale dates). Re-verify on first scrape whether a Resale List ALSO exists on this page -- if only County Owned is present, mark WRONG_LIST_TYPE like Carter.",
+    "last_checked": "2026-09-07"
+  },
+  "Carter": {
+    "page_url": null,
+    "list_type_found": "excess_resale",
+    "usable": false,
+    "source_format": null,
+    "source_link": null,
+    "notes": "Excess Resale only -- no parcel/legal description, not a property list. Not usable for quiet title. Skip.",
+    "last_checked": "2026-09-07"
+  },
+  "Grady": {
+    "page_url": null,
+    "list_type_found": "unconfirmed",
+    "usable": null,
+    "source_format": null,
+    "source_link": null,
+    "notes": "Page exists, list type not yet confirmed. Needs live check.",
+    "last_checked": "2026-09-07"
+  },
+  "Blaine": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Kingfisher": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Payne": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Logan": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Lincoln": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Canadian": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Cleveland": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "McClain": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Pottawatomie": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Seminole": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Caddo": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Pontotoc": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Comanche": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Murray": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Cotton": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Jefferson": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Johnston": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Love": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null },
+  "Marshall": { "page_url": null, "list_type_found": "PENDING_RECON", "usable": null, "source_format": null, "source_link": null, "notes": "Not yet checked.", "last_checked": null }
+}

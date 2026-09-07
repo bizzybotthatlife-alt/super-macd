@@ -1,0 +1,11 @@
+[Unit]
+Description=Bot That Property Dashboard
+After=network.target
+
+[Service]
+WorkingDirectory=/root/bot-that-property/dashboard
+ExecStart=/usr/bin/python3 app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

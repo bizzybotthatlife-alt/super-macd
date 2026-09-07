@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bot That Property</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f4ecdc;
+    --parchment-deep: #e9dfc7;
+    --ink: #2b2620;
+    --ink-soft: #5c5346;
+    --line: #cdbfa0;
+    --accent: #8a5a2e;
+    --accent-deep: #6b431f;
+    --ok: #4c7a4c;
+    --warn: #a8732e;
+    --bad: #a13f3f;
+    --card-bg: #fffdf8;
+    --font-display: 'Fraunces', 'Georgia', serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+    --font-body: 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --parchment: #1c1812;
+      --parchment-deep: #14110d;
+      --ink: #ece2cc;
+      --ink-soft: #b8ab90;
+      --line: #4a4030;
+      --accent: #d3a05a;
+      --accent-deep: #e8bd82;
+      --card-bg: #231f18;
+    }
+  }
+  :root[data-theme="dark"] {
+    --parchment: #1c1812;
+    --parchment-deep: #14110d;
+    --ink: #ece2cc;
+    --ink-soft: #b8ab90;
+    --line: #4a4030;
+    --accent: #d3a05a;
+    --accent-deep: #e8bd82;
+    --card-bg: #231f18;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: var(--font-body);
+    padding: 24px 32px 60px;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; }
+  .topbar {
+    display: flex; align-items: baseline; justify-content: space-between;
+    border-bottom: 2px solid var(--line); padding-bottom: 16px; margin-bottom: 20px;
+  }
+  .topbar h1 { font-size: 28px; letter-spacing: 0.5px; }
+  .topbar .sub { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+  .controls { display: flex; align-items: center; gap: 16px; }
+  .theme-toggle, .scan-toggle {
+    font-family: var(--font-mono); font-size: 12px; padding: 6px 14px;
+    border: 1px solid var(--line); border-radius: 20px; background: var(--card-bg);
+    color: var(--ink); cursor: pointer;
+  }
+  .scan-toggle.running { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px; margin-bottom: 28px;
+  }
+  .county-card {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; cursor: pointer; transition: transform .1s ease;
+  }
+  .county-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .county-card .name { font-family: var(--font-display); font-size: 16px; }
+  .county-card .meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+  .badge {
+    display: inline-block; font-family: var(--font-mono); font-size: 10px;
+    padding: 2px 8px; border-radius: 10px; margin-top: 6px;
+  }
+  .badge.ok { background: rgba(76,122,76,.15); color: var(--ok); }
+  .badge.warn { background: rgba(168,115,46,.15); color: var(--warn); }
+  .badge.bad { background: rgba(161,63,63,.15); color: var(--bad); }
+  .badge.pending { background: rgba(120,110,90,.15); color: var(--ink-soft); }
+  .confirm-btn {
+    margin-top: 8px; font-family: var(--font-mono); font-size: 10px; padding: 3px 8px;
+    border: 1px solid var(--accent); color: var(--accent); background: transparent;
+    border-radius: 12px; cursor: pointer;
+  }
+  .confirm-btn:hover { background: var(--accent); color: #fff; }
+
+  .pipeline { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .period-btn {
+    font-family: var(--font-mono); font-size: 11px; padding: 5px 12px;
+    border: 1px solid var(--line); background: var(--card-bg); color: var(--ink-soft);
+    border-radius: 16px; cursor: pointer;
+  }
+  .period-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pipeline-stages { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+  .stage { background: var(--card-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; min-width: 120px; }
+  .stage .n { font-family: var(--font-display); font-size: 22px; }
+  .stage .label { font-family: var(--font-mono); font-size: 10px; color: var(--ink-soft); }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .tab-btn {
+    font-family: var(--font-mono); font-size: 12px; padding: 8px 16px; cursor: pointer;
+    background: none; border: none; color: var(--ink-soft); border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent-deep); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .ledger-row { font-family: var(--font-mono); font-size: 12px; padding: 6px 0;
+    border-bottom: 1px dashed var(--line); }
+  .ledger-row .ts { color: var(--ink-soft); margin-right: 8px; }
+  .ledger-row.warn { color: var(--warn); }
+  .ledger-row.error { color: var(--bad); }
+  .history-row { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px;
+    margin-bottom: 6px; background: var(--card-bg); cursor: pointer; font-size: 13px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 100px; margin: 12px 0; }
+  .chart-bar { background: var(--accent); width: 24px; border-radius: 3px 3px 0 0; }
+  .chart-bar .lbl { font-family: var(--font-mono); font-size: 9px; text-align: center; margin-top: 4px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex;
+    align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 24px; width: 420px; max-width: 90vw;
+  }
+  .modal h3 { margin-bottom: 12px; }
+  .modal dl { display: grid; grid-template-columns: 140px 1fr; row-gap: 6px; font-size: 13px; }
+  .modal dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
+  .modal .close-btn { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Bot That Property</h1>
+    <div class="sub">Clear Title Recovery Program &mdash; 23-county OK border/metro expansion</div>
+  </div>
+  <div class="controls">
+    <button class="scan-toggle" id="scanToggle" onclick="toggleScan()">SCAN: idle</button>
+    <button class="theme-toggle" onclick="toggleTheme()">theme</button>
+  </div>
+</div>
+
+<div class="grid" id="countyGrid"></div>
+
+<div class="pipeline" id="periodButtons">
+  <button class="period-btn active" data-window="daily" onclick="setPeriod('daily')">Daily</button>
+  <button class="period-btn" data-window="weekly" onclick="setPeriod('weekly')">Weekly</button>
+  <button class="period-btn" data-window="monthly" onclick="setPeriod('monthly')">Monthly</button>
+  <button class="period-btn" data-window="quarterly" onclick="setPeriod('quarterly')">Quarterly</button>
+  <button class="period-btn" data-window="annually" onclick="setPeriod('annually')">Annually</button>
+</div>
+<div class="pipeline-stages" id="pipelineStages"></div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="log" onclick="setTab('log')">Log</button>
+  <button class="tab-btn" data-tab="history" onclick="setTab('history')">History</button>
+  <button class="tab-btn" data-tab="mechanics" onclick="setTab('mechanics')">Mechanics</button>
+</div>
+<div class="tab-panel active" id="tab-log"></div>
+<div class="tab-panel" id="tab-history"></div>
+<div class="tab-panel" id="tab-mechanics"></div>
+
+<div id="modalRoot"></div>
+
+<script>
+const loadedTabs = new Set();
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : (current === 'light' ? null : 'dark');
+  if (next) root.setAttribute('data-theme', next); else root.removeAttribute('data-theme');
+  try { localStorage.setItem('btp-theme', next || ''); } catch (e) {}
+}
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem('btp-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) {}
+})();
+
+function badgeClass(status) {
+  if (status === 'OK') return 'ok';
+  if (status === 'WRONG_LIST_TYPE' || status === 'NEEDS_LINK' || status === 'PENDING_RECON') return 'pending';
+  if (status === 'ERROR' || status === 'UNKNOWN_FORMAT') return 'bad';
+  return 'warn';
+}
+
+async function loadStatus() {
+  const res = await fetch('/api/status');
+  const counties = await res.json();
+  const grid = document.getElementById('countyGrid');
+  grid.innerHTML = '';
+  const names = Object.keys(counties).sort();
+  if (names.length === 0) {
+    grid.innerHTML = '<div class="sub">No counties scraped yet -- run a scan.</div>';
+    return;
+  }
+  for (const name of names) {
+    const c = counties[name];
+    const card = document.createElement('div');
+    card.className = 'county-card';
+    card.innerHTML = `
+      <div class="name">${name}</div>
+      <div class="meta">${c.lead_count} leads &middot; ${c.qualified} qualified</div>
+      <span class="badge ${badgeClass(c.status)}">${c.status}</span><br/>
+      <button class="confirm-btn" onclick="event.stopPropagation(); confirmCounty('${name}')">confirm usable</button>
+    `;
+    card.onclick = () => openLead(name);
+    grid.appendChild(card);
+  }
+}
+
+async function openLead(county) {
+  const res = await fetch(`/api/lead/${county}`);
+  const root = document.getElementById('modalRoot');
+  if (!res.ok) {
+    const err = await res.json();
+    root.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal"><h3>${county}</h3><p>${err.error || 'No data'}</p>
+      <button class="confirm-btn close-btn" onclick="closeModal()">close</button></div></div>`;
+    return;
+  }
+  const lead = await res.json();
+  root.innerHTML = `<div class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>${county} &mdash; lead detail</h3>
+      <dl>
+        <dt>Owner</dt><dd>${lead.owner_name || ''}</dd>
+        <dt>Situs Address</dt><dd>${lead.situs_address || ''}</dd>
+        <dt>City</dt><dd>${lead.city || ''}</dd>
+        <dt>Tax ID/Parcel</dt><dd>${lead.tax_id_parcel || ''}</dd>
+        <dt>Legal Desc.</dt><dd>${lead.legal_description || ''}</dd>
+        <dt>Yrs Delinquent</dt><dd>${lead.years_delinquent || ''}</dd>
+        <dt>Amount Due</dt><dd>${lead.total_amount_due || ''}</dd>
+        <dt>Resale Date</dt><dd>${lead.resale_date || ''}</dd>
+        <dt>Title Status</dt><dd>${lead.title_status || 'UNVERIFIED'}</dd>
+      </dl>
+      <button class="confirm-btn close-btn" onclick="closeModal()">close</button>
+    </div></div>`;
+}
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('modalRoot').innerHTML = '';
+}
+
+async function confirmCounty(county) {
+  await fetch(`/api/confirm/${county}`, { method: 'POST' });
+  loadStatus();
+  if (loadedTabs.has('log')) loadLog();
+}
+
+async function refreshScanStatus() {
+  const res = await fetch('/api/scan/status');
+  const { running } = await res.json();
+  const btn = document.getElementById('scanToggle');
+  btn.textContent = running ? 'SCAN: running' : 'SCAN: idle';
+  btn.classList.toggle('running', running);
+  return running;
+}
+async function toggleScan() {
+  const running = await refreshScanStatus();
+  await fetch(running ? '/api/scan/stop' : '/api/scan/start', { method: 'POST' });
+  refreshScanStatus();
+}
+
+let currentWindow = 'daily';
+async function setPeriod(win) {
+  currentWindow = win;
+  document.querySelectorAll('#periodButtons .period-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.window === win));
+  const res = await fetch(`/api/pipeline?window=${win}`);
+  const data = await res.json();
+  const el = document.getElementById('pipelineStages');
+  el.innerHTML = data.stages.map((s, i) => `
+    <div class="stage"><div class="n">${data.counts[i]}</div><div class="label">${s}</div></div>
+  `).join('');
+}
+
+function setTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+  if (!loadedTabs.has(name)) {
+    loadedTabs.add(name);
+    if (name === 'log') loadLog();
+    if (name === 'history') { loadHistory(); loadHistoryChart(); }
+    if (name === 'mechanics') loadMechanics();
+  }
+}
+
+async function loadLog() {
+  const res = await fetch('/api/log');
+  const rows = await res.json();
+  document.getElementById('tab-log').innerHTML = rows.map(r =>
+    `<div class="ledger-row ${r.level}"><span class="ts">${r.ts}</span>${r.message}</div>`
+  ).join('') || '<div class="sub">No log entries yet.</div>';
+}
+
+async function loadHistory() {
+  const res = await fetch('/api/history');
+  const rows = await res.json();
+  document.getElementById('tab-history').innerHTML = rows.map(r => `
+    <div class="history-row">
+      <strong>${r.ts}</strong> &mdash; ${r.summary}<br/>
+      <span class="sub">${r.counties_checked} checked, ${r.counties_usable} usable, ${r.leads_pulled} leads</span>
+    </div>
+  `).join('') || '<div class="sub">No completed scan runs yet.</div>';
+}
+
+async function loadHistoryChart() {
+  const res = await fetch('/api/history/chart');
+  const days = await res.json();
+  const max = Math.max(1, ...days.map(d => d.leads || 0));
+  const chart = document.createElement('div');
+  chart.className = 'chart-bars';
+  chart.innerHTML = days.map(d => `
+    <div><div class="chart-bar" style="height:${Math.round((d.leads||0)/max*90)+4}px"></div>
+    <div class="lbl">${d.day.slice(5)}</div></div>
+  `).join('');
+  document.getElementById('tab-history').prepend(chart);
+}
+
+async function loadMechanics() {
+  const res = await fetch('/api/mechanics');
+  const rows = await res.json();
+  document.getElementById('tab-mechanics').innerHTML = rows.map(r =>
+    `<div class="ledger-row ${r.status === 'error' ? 'error' : ''}"><span class="ts">${r.ts}</span>[${r.status}] ${r.message}</div>`
+  ).join('') || '<div class="sub">No mechanics events yet.</div>';
+}
+
+loadStatus();
+refreshScanStatus();
+setPeriod('daily');
+setInterval(loadStatus, 15000);
+setInterval(refreshScanStatus, 8000);
+</script>
+</body>
+</html>
